@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  remix-ide:
+    image: remixproject/remix-ide:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./contracts:/app/data
+    networks:
+      - contract-builder-network
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      - REMIX_URL=http://remix-ide:80
+      - NODE_ENV=production
+    depends_on:
+      - remix-ide
+    networks:
+      - contract-builder-network
+    volumes:
+      - ./contracts:/app/contracts
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - contract-builder-network
+
+networks:
+  contract-builder-network:
+    driver: bridge
